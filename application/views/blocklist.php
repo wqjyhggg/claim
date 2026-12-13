@@ -27,7 +27,7 @@
               </div>
             </div>
 						<div class="col-sm-3">
-							<?php echo form_dropdown ( "status", array(0 => "-- Status --", 1 => "Unblocked", 2 => "Blocked"), $this->input->post_get( "status" ), array ("class" => 'form-control') );?>
+							<?php echo form_dropdown ( "status", array(0 => "-- Status --", 1 => "Cond. Blocked", 2 => "Blocked"), $this->input->post_get( "status" ), array ("class" => 'form-control') );?>
 						</div>
 						<div class="col-sm-6">
 						</div>
@@ -67,7 +67,6 @@
 									<th><?php echo $this->pagination->sort("status", "Status") ?></th>
 									<th>Create Time</th>
 									<th>Action</th>
-									<th>Notes</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -77,7 +76,7 @@
 									<td><?php echo htmlspecialchars($user['firstname'],ENT_QUOTES,'UTF-8');?></td>
 									<td><?php echo htmlspecialchars($user['lastname'],ENT_QUOTES,'UTF-8');?></td>
 									<td><?php echo htmlspecialchars($user['birthday'],ENT_QUOTES,'UTF-8');?></td>
-									<td><?php echo empty($user['status'])?"-":(($user['status']==1)?"Unblocked":"Blocked") ?></td>
+									<td><?php echo empty($user['status'])?"-":(($user['status']==1)?"Cond. Blocked":"Blocked") ?></td>
 									<td><?php echo htmlspecialchars($user['created'],ENT_QUOTES,'UTF-8');?></td>
 									<!-- <td><?php echo ((!empty($user['status']) && ($user['status'] == 2)))?anchor("blocklist/update?status=1&block_list_id=".$user['block_list_id'], 'Unblock'):anchor("blocklist/update?status=2&block_list_id=".$user['block_list_id'], 'Block');?></td> -->
 									<td>
@@ -89,37 +88,16 @@
                     ?>
 
                     <a href="javascript:void(0);"
-                      class="edit-notes"
-                      data-id="<?php echo (int)$user['block_list_id']; ?>"
-                      data-user-id="<?php echo (int)$user_id; ?>"
-                      data-firstname="<?php echo htmlspecialchars($user['firstname'], ENT_QUOTES, 'UTF-8'); ?>"
-                      data-lastname="<?php echo htmlspecialchars($user['lastname'], ENT_QUOTES, 'UTF-8'); ?>"
-                      data-birthday="<?php echo htmlspecialchars($user['birthday'], ENT_QUOTES, 'UTF-8'); ?>"
-                      data-notes="<?php echo htmlspecialchars($notes, ENT_QUOTES, 'UTF-8'); ?>"
-                      data-button="<?php echo (!empty($user['status']) && ($user['status'] == 2))?'Unblock':'Block'; ?>"
-                      title="Add notes">
-                        <?php echo (!empty($user['status']) && ($user['status'] == 2))?'Unblock':'Block'; ?>
-                    </a>
-                  </td>
-									<td>
-                    <?php
-                    $notes = isset($user['notes']) ? $user['notes'] : "";
-                    $notes_short = mb_strlen($notes, 'UTF-8') > 20
-                        ? mb_substr($notes, 0, 20, 'UTF-8') . '...'
-                        : $notes;
-                    ?>
-
-                    <a href="javascript:void(0);"
                       class="edit-notes btn btn-primary"
-                      data-id="<?php echo (int)$user['block_list_id']; ?>"
-                      data-user-id="<?php echo (int)$user_id; ?>"
+                      data-id="<?php echo intval($user['block_list_id']); ?>"
+                      data-user-id="<?php echo intval($user_id); ?>"
+                      data-status="<?php echo intval($user["status"]); ?>"
                       data-firstname="<?php echo htmlspecialchars($user['firstname'], ENT_QUOTES, 'UTF-8'); ?>"
                       data-lastname="<?php echo htmlspecialchars($user['lastname'], ENT_QUOTES, 'UTF-8'); ?>"
                       data-birthday="<?php echo htmlspecialchars($user['birthday'], ENT_QUOTES, 'UTF-8'); ?>"
                       data-notes="<?php echo htmlspecialchars($notes, ENT_QUOTES, 'UTF-8'); ?>"
-                      data-button="Add Block Notes"
                       title="Add Block Notes">
-                        View/Add Notes
+                        View/Update
                     </a>
                   </td>
 								</tr>
@@ -171,8 +149,19 @@
           <input type="hidden" id="newStatus">
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-          <button type="button" class="btn btn-primary" id="addNoteButton">Block</button>
+          <div class="row">
+            <div class="form-group col-sm-6">
+              <select name="newStatus" class="form-control">
+                <option value="0">Unblock</option>
+                <option value="1">Block With Condition</option>
+                <option value="2">Block Without Condition</option>
+              </select>
+            </div>
+            <div class="form-group col-sm-6">
+              <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+              <button type="button" class="btn btn-primary" id="addNoteButton">Save</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -195,31 +184,25 @@ $(document).ready(function () {
     var blockListId = $(this).data('id');
     var notes = $(this).attr('data-notes');
     var user_id = $(this).attr('data-user-id');
+    var status = $(this).attr('data-status');
     var data_firstname = $(this).attr('data-firstname');
     var data_lastname = $(this).attr('data-lastname');
     var data_birthday = $(this).attr('data-birthday');
-    var data_button = $(this).attr('data-button');
-    var newStatus = 0;
-    if (data_button == 'Block') {
-      newStatus = 2;
-    } else if (data_button == 'Unblock') {
-      newStatus = 1;
-    }
     // Set current notes
     $('#currentNotes').text(notes);
     // Set ID
     $('#notesBlockListId').val(blockListId);
     // User ID
     $('#userId').val(user_id);
+    // Set default selected option
+    $('#newStatus').val(status);
+
     $('#tFirstname').html(data_firstname);
     $('#tLastname').html(data_lastname);
     $('#tBirthday').html(data_birthday);
     $('#newStatus').val(newStatus);
     // Clear input
     $('#newNote').val('');
-    if (data_button) {
-      $('#addNoteButton').text(data_button);;
-    }
     // Show modal
     $('#notesModal').modal('show');
   });

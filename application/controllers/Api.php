@@ -981,7 +981,7 @@ class Api extends CI_Controller {
 		$birthday = $this->input->get_post('birth');
 		
 		$rt = $this->block_list_model->check_list_name($firstname, $lastname, $birthday);
-		$rdata['isblocked'] = (empty($rt) || ($rt["status"] != 2)) ? 0 : 1;
+		$rdata['isblocked'] = (empty($rt)||empty($rt["status"]))?0:$rt["status"];
 		$rdata['status'] = Api_model::STATUS_OK;
 		$rdata['message'] = '';
 		

@@ -242,6 +242,30 @@ class Emergency_assistance extends CI_Controller {
 					}
 				}
 				$new_case = $this->case_model->get_by_id($record_id);
+        if ($new_case["reserve_amount"] > 5000) {
+          $this->load->model('block_list_model');
+          $bl = $this->block_list_model->check_list_name($new_case["insured_firstname"], $new_case["insured_lastname"], $new_case["dob"]);
+          if ($bl) {
+            if (intval($bl["status"] != 2)) {
+              $dt = [
+                'block_list_id' => $bl["block_list_id"], 
+                'status' => 1,
+                'notes' => $bl["notes"] . "\nReserve amount over $5000" . " -- ".date("Ymd:His")." -- ".$this->ion_auth->get_user_info('email')
+              ];
+              $this->block_list_model->save($dt);
+            }
+          } else {
+            $dt = [
+              'status' => 1,
+              'firstname' => $new_case["insured_firstname"],
+              'lastname' => $new_case["insured_lastname"],
+              'birthday' => $new_case["dob"],
+              'policies' => $new_case["policy_no"],
+              'notes' => "Reserve amount over $5000" . " -- ".date("Ymd:His")." -- ".$this->ion_auth->get_user_info('email')
+            ];
+            $this->block_list_model->save($dt);
+          }
+        }
 
 				if ($new_case['case_manager']) {
 					$new_task = array();

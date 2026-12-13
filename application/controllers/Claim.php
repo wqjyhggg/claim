@@ -2031,14 +2031,14 @@ class Claim extends CI_Controller {
         if (intval($bl["status"] != 2)) {
           $dt = [
             'block_list_id' => $bl["block_list_id"], 
-            'status' => 2,
+            'status' => 1,
             'notes' => $bl["notes"] . "\nReserve amount over $5000" . " -- ".date("Ymd:His")." -- ".$this->ion_auth->get_user_info('email')
           ];
           $this->block_list_model->save($dt);
         }
       } else {
         $dt = [
-          'status' => 2,
+          'status' => 1,
           'firstname' => $claim["insured_first_name"],
           'lastname' => $claim["insured_last_name"],
           'birthday' => $claim["dob"],
