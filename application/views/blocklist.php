@@ -146,12 +146,11 @@
           </div>
           <input type="hidden" id="notesBlockListId">
           <input type="hidden" id="userId">
-          <input type="hidden" id="newStatus">
         </div>
         <div class="modal-footer">
           <div class="row">
             <div class="form-group col-sm-6">
-              <select name="newStatus" class="form-control">
+              <select name="newStatus" id="newStatus" class="form-control">
                 <option value="0">Unblock</option>
                 <option value="1">Block With Condition</option>
                 <option value="2">Block Without Condition</option>
@@ -200,7 +199,6 @@ $(document).ready(function () {
     $('#tFirstname').html(data_firstname);
     $('#tLastname').html(data_lastname);
     $('#tBirthday').html(data_birthday);
-    $('#newStatus').val(newStatus);
     // Clear input
     $('#newNote').val('');
     // Show modal
