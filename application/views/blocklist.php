@@ -153,7 +153,7 @@
               <select name="newStatus" id="newStatus" class="form-control">
                 <option value="0">Unblock</option>
                 <option value="1">Block With Condition</option>
-                <option value="2">Block Without Condition</option>
+                <option value="2">Blocked</option>
               </select>
             </div>
             <div class="form-group col-sm-6">
