@@ -224,9 +224,6 @@ class Blocklist extends CI_Controller {
       } else {
         $notes = $new_line;
       }
-      if (($status != 1) && ($status != 2)) {
-        $status = $customer["status"];
-      }
       $updated = $this->block_list_model->save(array(
           'block_list_id' => $block_list_id,
           'status' => $status,
